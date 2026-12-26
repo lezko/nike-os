@@ -4,7 +4,7 @@ enum AppConfig {
     /// Базовый адрес публичных данных. После публикации репозитория замените плейсхолдер
     /// на реальный raw-URL вида:
     /// https://raw.githubusercontent.com/<username>/<repo>/main/server-data
-    static let remoteBaseURLString = "https://raw.githubusercontent.com/YOUR_GITHUB_USERNAME/YOUR_REPO/main/server-data"
+    static let remoteBaseURLString = "https://raw.githubusercontent.com/lezko/nike-os/master/server-data/products.json"
 
     static var productsJSONURL: URL? {
         URL(string: remoteBaseURLString + "/products.json")
