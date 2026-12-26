@@ -35,3 +35,19 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             build
+
+      - name: Package Xcode project
+        run: |
+          zip -r NikeClone-project.zip \
+            NikeClone.xcodeproj \
+            NikeClone \
+            project.yml \
+            server-data \
+            README.md
+
+      - name: Upload Xcode project
+        uses: actions/upload-artifact@v4
+        with:
+          name: NikeClone-Xcode-Project
+          path: NikeClone-project.zip
+          retention-days: 7
