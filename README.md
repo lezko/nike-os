@@ -111,3 +111,5 @@ python3 tools/extract_assets.py
 - `docs/TEST_PLAN.md` — ручной план проверки
 - `docs/PREBUILD_REPORT.md` — результаты аудита перед сборкой на Mac
 - `tools/validate_catalog.py` — повторяемые проверки фильтров, пола, коллекций и JSON
+- `docs/KIDS_DEMO_CATALOG.md` — демонстрационный набор Kids, которого не было в исходных макетах
+- `docs/ASSET_CREDITS.md` — авторы дополнительных фотографий Kids

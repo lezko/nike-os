@@ -30,14 +30,50 @@ final class ShopViewController: UIViewController,
     private let emptyLabel = UILabel()
     private let loadingSpinner = UIActivityIndicatorView(style: .large)
 
-    private let horizontalCategories = [
-        ShopCategory(title: "Best Sellers", imageName: "shop_best_sellers", collection: .bestSellers, category: nil),
-        ShopCategory(title: "Featured in Nike Air", imageName: "shop_featured_nike_air", collection: .nikeAir, category: nil)
-    ]
-    private let verticalCategories = [
-        ShopCategory(title: "New & Featured", imageName: "shop_new_featured", collection: .newFeatured, category: nil),
-        ShopCategory(title: "Shoes", imageName: "shop_shoes", collection: nil, category: .shoes)
-    ]
+    private var horizontalCategories: [ShopCategory] {
+        [
+            ShopCategory(
+                title: "Best Sellers",
+                imageName: promotionalImage(men: "shop_best_sellers", women: "collage_woman_yellow_top", kids: "shop_kids_best_sellers"),
+                collection: .bestSellers,
+                category: nil
+            ),
+            ShopCategory(
+                title: "Featured in Nike Air",
+                imageName: promotionalImage(men: "shop_featured_nike_air", women: "collage_shoe_ledge", kids: "shop_kids_nike_air"),
+                collection: .nikeAir,
+                category: nil
+            )
+        ]
+    }
+
+    private var verticalCategories: [ShopCategory] {
+        [
+            ShopCategory(
+                title: "New & Featured",
+                imageName: promotionalImage(men: "shop_new_featured", women: "welcome_athlete", kids: "shop_kids_new_featured"),
+                collection: .newFeatured,
+                category: nil
+            ),
+            ShopCategory(
+                title: "Shoes",
+                imageName: promotionalImage(men: "shop_shoes", women: "collage_pastel_sneakers", kids: "shop_kids_shoes"),
+                collection: nil,
+                category: .shoes
+            )
+        ]
+    }
+
+    private func promotionalImage(men: String, women: String, kids: String) -> String {
+        switch selectedGender {
+        case .men:
+            return men
+        case .women:
+            return women
+        case .kids:
+            return kids
+        }
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -120,7 +156,7 @@ final class ShopViewController: UIViewController,
         tableView.dataSource = self
         tableView.delegate = self
         tableView.separatorStyle = .none
-        tableView.rowHeight = 128
+        tableView.rowHeight = 120
         tableView.register(ShopBannerCell.self, forCellReuseIdentifier: ShopBannerCell.reuseIdentifier)
         view.addSubview(tableView)
 
@@ -144,7 +180,7 @@ final class ShopViewController: UIViewController,
             horizontalCollection.topAnchor.constraint(equalTo: sectionTitle.bottomAnchor, constant: 12),
             horizontalCollection.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             horizontalCollection.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            horizontalCollection.heightAnchor.constraint(equalToConstant: 272),
+            horizontalCollection.heightAnchor.constraint(equalToConstant: 260),
 
             tableView.topAnchor.constraint(equalTo: horizontalCollection.bottomAnchor, constant: 8),
             tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
@@ -208,22 +244,10 @@ final class ShopViewController: UIViewController,
         horizontalCollection.isHidden = !hasProducts
         tableView.isHidden = !hasProducts
         emptyLabel.isHidden = hasProducts
-        if selectedGender == .kids {
-            emptyLabel.text = "The supplied catalog has no Kids products. Men and Women include unisex items from the mockups."
-        } else {
-            emptyLabel.text = "No products for \(selectedGender.rawValue) in the current catalog."
-        }
+        emptyLabel.text = "No products available right now."
         sectionTitle.text = "Must-Haves, Best Sellers & More"
         horizontalCollection.reloadData()
         tableView.reloadData()
-    }
-
-    private func productCount(for category: ShopCategory) -> Int {
-        ProductManager.shared.products(
-            collection: category.collection,
-            category: category.category,
-            gender: selectedGender
-        ).count
     }
 
     private func openCategory(_ category: ShopCategory) {
@@ -253,11 +277,7 @@ final class ShopViewController: UIViewController,
             return UICollectionViewCell()
         }
         let category = horizontalCategories[indexPath.item]
-        cell.configure(
-            title: category.title,
-            imageName: category.imageName,
-            productCount: productCount(for: category)
-        )
+        cell.configure(title: category.title, imageName: category.imageName)
         return cell
     }
 
@@ -270,7 +290,7 @@ final class ShopViewController: UIViewController,
         layout collectionViewLayout: UICollectionViewLayout,
         sizeForItemAt indexPath: IndexPath
     ) -> CGSize {
-        CGSize(width: 180, height: 262)
+        CGSize(width: 180, height: 250)
     }
 
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
@@ -285,11 +305,7 @@ final class ShopViewController: UIViewController,
             return UITableViewCell()
         }
         let category = verticalCategories[indexPath.row]
-        cell.configure(
-            title: category.title,
-            imageName: category.imageName,
-            productCount: productCount(for: category)
-        )
+        cell.configure(title: category.title, imageName: category.imageName)
         return cell
     }
 

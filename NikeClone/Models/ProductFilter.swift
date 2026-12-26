@@ -68,7 +68,7 @@ enum ShopGender: String, CaseIterable {
         }
     }
 
-    /// Kids в исходных макетах нет, поэтому для Kids не подмешиваем adult unisex.
+    /// Kids показывает только товары с gender = kids. Взрослые unisex-карточки сюда не попадают.
     func matches(productGenderRawValue: String) -> Bool {
         let normalized = productGenderRawValue.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         switch self {

@@ -222,5 +222,57 @@
       "images/product_air_force_1_black_thumb.png",
       "images/product_air_force_1_white.png"
     ]
+  },
+  {
+    "id": "nike-kids-shoes",
+    "name": "Nike Kids Shoes",
+    "subtitle": "Kids' Shoes",
+    "price": null,
+    "category": "shoes",
+    "gender": "kids",
+    "collection": "bestSellers",
+    "status": "bestseller",
+    "colorsCount": null,
+    "imageURL": "images/product_nike_kids_shoes.png",
+    "additionalImageURLs": []
+  },
+  {
+    "id": "nike-kids-velcro",
+    "name": "Nike Kids Velcro Shoes",
+    "subtitle": "Kids' Shoes",
+    "price": null,
+    "category": "shoes",
+    "gender": "kids",
+    "collection": "bestSellers",
+    "status": "",
+    "colorsCount": null,
+    "imageURL": "images/product_nike_kids_velcro.png",
+    "additionalImageURLs": []
+  },
+  {
+    "id": "nike-air-max-90-junior",
+    "name": "Nike Air Max 90",
+    "subtitle": "Kids' Shoes",
+    "price": null,
+    "category": "shoes",
+    "gender": "kids",
+    "collection": "nikeAir",
+    "status": "bestseller",
+    "colorsCount": null,
+    "imageURL": "images/product_nike_air_max_90_junior.png",
+    "additionalImageURLs": []
+  },
+  {
+    "id": "jordan-kids-shoes",
+    "name": "Jordan Kids Shoes",
+    "subtitle": "Kids' Shoes",
+    "price": null,
+    "category": "shoes",
+    "gender": "kids",
+    "collection": "newFeatured",
+    "status": "",
+    "colorsCount": null,
+    "imageURL": "images/product_jordan_kids_shoes.png",
+    "additionalImageURLs": []
   }
 ]

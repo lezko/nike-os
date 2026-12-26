@@ -199,14 +199,10 @@ class ProductListViewController: UIViewController,
             emptyLabel.text = "No favorites yet. Tap the heart on a product to save it here."
         case .home:
             emptyLabel.text = selectedFilter == .socks
-                ? "No socks in the supplied catalog."
+                ? "No socks available right now."
                 : "No products in this filter."
-        case .catalog(_, _, _, let gender):
-            if gender == .kids {
-                emptyLabel.text = "The supplied catalog has no Kids products."
-            } else {
-                emptyLabel.text = "No products in this category."
-            }
+        case .catalog:
+            emptyLabel.text = "No products in this category."
         }
     }
 

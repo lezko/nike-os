@@ -5,7 +5,6 @@ final class ShopHorizontalCell: UICollectionViewCell {
 
     private let imageView = UIImageView()
     private let titleLabel = UILabel()
-    private let countLabel = UILabel()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -20,11 +19,6 @@ final class ShopHorizontalCell: UICollectionViewCell {
         titleLabel.textColor = .black
         contentView.addSubview(titleLabel)
 
-        countLabel.translatesAutoresizingMaskIntoConstraints = false
-        countLabel.font = .systemFont(ofSize: 13)
-        countLabel.textColor = .darkGray
-        contentView.addSubview(countLabel)
-
         NSLayoutConstraint.activate([
             imageView.topAnchor.constraint(equalTo: contentView.topAnchor),
             imageView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
@@ -33,11 +27,7 @@ final class ShopHorizontalCell: UICollectionViewCell {
 
             titleLabel.topAnchor.constraint(equalTo: imageView.bottomAnchor, constant: 8),
             titleLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
-            titleLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
-
-            countLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 2),
-            countLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
-            countLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor)
+            titleLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor)
         ])
     }
 
@@ -45,10 +35,9 @@ final class ShopHorizontalCell: UICollectionViewCell {
         return nil
     }
 
-    func configure(title: String, imageName: String, productCount: Int) {
+    func configure(title: String, imageName: String) {
         titleLabel.text = title
         imageView.image = UIImage(named: imageName)
-        countLabel.text = productCount == 1 ? "1 product" : "\(productCount) products"
     }
 }
 
@@ -57,7 +46,6 @@ final class ShopBannerCell: UITableViewCell {
 
     private let bannerImageView = UIImageView()
     private let titleLabel = UILabel()
-    private let countLabel = UILabel()
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
@@ -73,11 +61,6 @@ final class ShopBannerCell: UITableViewCell {
         titleLabel.textColor = .white
         contentView.addSubview(titleLabel)
 
-        countLabel.translatesAutoresizingMaskIntoConstraints = false
-        countLabel.font = .systemFont(ofSize: 13, weight: .medium)
-        countLabel.textColor = .white
-        contentView.addSubview(countLabel)
-
         NSLayoutConstraint.activate([
             bannerImageView.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 8),
             bannerImageView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
@@ -85,10 +68,7 @@ final class ShopBannerCell: UITableViewCell {
             bannerImageView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -8),
 
             titleLabel.leadingAnchor.constraint(equalTo: bannerImageView.leadingAnchor, constant: 16),
-            titleLabel.bottomAnchor.constraint(equalTo: countLabel.topAnchor, constant: -2),
-
-            countLabel.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
-            countLabel.bottomAnchor.constraint(equalTo: bannerImageView.bottomAnchor, constant: -16)
+            titleLabel.bottomAnchor.constraint(equalTo: bannerImageView.bottomAnchor, constant: -16)
         ])
     }
 
@@ -96,9 +76,8 @@ final class ShopBannerCell: UITableViewCell {
         return nil
     }
 
-    func configure(title: String, imageName: String, productCount: Int) {
+    func configure(title: String, imageName: String) {
         titleLabel.text = title
         bannerImageView.image = UIImage(named: imageName)
-        countLabel.text = productCount == 1 ? "1 product" : "\(productCount) products"
     }
 }
