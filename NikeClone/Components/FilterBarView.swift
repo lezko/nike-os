@@ -17,6 +17,7 @@ final class FilterBarView: UIView {
     private var stackHeightConstraint: NSLayoutConstraint?
     private var stackTopConstraint: NSLayoutConstraint?
     private var stackBottomConstraint: NSLayoutConstraint?
+    private var isAnimatingIndicator = false
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -60,6 +61,7 @@ final class FilterBarView: UIView {
 
         indicator.translatesAutoresizingMaskIntoConstraints = false
         indicator.backgroundColor = .black
+        indicator.isUserInteractionEnabled = false
         scrollView.addSubview(indicator)
 
         for filter in ProductFilter.allCases {
@@ -112,8 +114,9 @@ final class FilterBarView: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        guard !scrollView.isHidden, bounds.height > 0 else { return }
-        moveIndicator(animated: false)
+        guard !scrollView.isHidden, bounds.height > 0, !isAnimatingIndicator else { return }
+        // Во время layout только обновляем константы: повторный layoutIfNeeded здесь ломает анимацию.
+        updateIndicatorPosition()
     }
 
     @objc private func filterTapped(_ sender: UIButton) {
@@ -130,28 +133,43 @@ final class FilterBarView: UIView {
         }
     }
 
-    private func moveIndicator(animated: Bool) {
-        guard let index = ProductFilter.allCases.firstIndex(of: selectedFilter) else { return }
+    private func selectedLabelFrame() -> CGRect? {
+        guard let index = ProductFilter.allCases.firstIndex(of: selectedFilter) else { return nil }
         let button = buttons[index]
-        let frame = button.convert(button.bounds, to: scrollView)
-        indicatorLeading?.constant = frame.minX + scrollView.contentOffset.x
+        // Индикатор привязан к contentLayoutGuide, поэтому нужна позиция в координатах контента.
+        // convert(to: scrollView) уже возвращает эту систему: bounds.origin у scrollView равен contentOffset.
+        // Повторное сложение с contentOffset сдвигает линию вправо после прокрутки.
+        let label = button.titleLabel ?? button
+        let frame = label.convert(label.bounds, to: scrollView)
+        guard frame.width > 0 else { return nil }
+        return frame
+    }
+
+    private func updateIndicatorPosition() {
+        guard let frame = selectedLabelFrame() else { return }
+        indicatorLeading?.constant = frame.minX
         indicatorWidth?.constant = frame.width
+    }
+
+    private func moveIndicator(animated: Bool) {
+        updateIndicatorPosition()
 
         let animations = {
-            self.scrollView.layoutIfNeeded()
+            self.layoutIfNeeded()
         }
         if animated {
-            UIView.animate(withDuration: 0.25, animations: animations)
+            isAnimatingIndicator = true
+            UIView.animate(withDuration: 0.25, animations: animations) { [weak self] _ in
+                self?.isAnimatingIndicator = false
+                self?.updateIndicatorPosition()
+            }
         } else {
             animations()
         }
     }
 
     private func scrollSelectedButtonIntoView() {
-        guard let index = ProductFilter.allCases.firstIndex(of: selectedFilter) else { return }
-        let button = buttons[index]
-        let frame = button.convert(button.bounds, to: scrollView)
-        let contentFrame = frame.offsetBy(dx: scrollView.contentOffset.x, dy: scrollView.contentOffset.y)
-        scrollView.scrollRectToVisible(contentFrame.insetBy(dx: -24, dy: 0), animated: true)
+        guard let frame = selectedLabelFrame() else { return }
+        scrollView.scrollRectToVisible(frame.insetBy(dx: -24, dy: 0), animated: true)
     }
 }
