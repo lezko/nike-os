@@ -1,0 +1,81 @@
+import UIKit
+
+final class ShopHorizontalCell: UICollectionViewCell {
+    static let reuseIdentifier = "ShopHorizontalCell"
+
+    private let imageView = UIImageView()
+    private let titleLabel = UILabel()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        imageView.translatesAutoresizingMaskIntoConstraints = false
+        imageView.contentMode = .scaleAspectFill
+        imageView.clipsToBounds = true
+        contentView.addSubview(imageView)
+
+        titleLabel.translatesAutoresizingMaskIntoConstraints = false
+        titleLabel.font = .systemFont(ofSize: 16, weight: .semibold)
+        titleLabel.textColor = .black
+        contentView.addSubview(titleLabel)
+
+        NSLayoutConstraint.activate([
+            imageView.topAnchor.constraint(equalTo: contentView.topAnchor),
+            imageView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+            imageView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
+            imageView.heightAnchor.constraint(equalToConstant: 220),
+
+            titleLabel.topAnchor.constraint(equalTo: imageView.bottomAnchor, constant: 8),
+            titleLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+            titleLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor)
+        ])
+    }
+
+    required init?(coder: NSCoder) {
+        return nil
+    }
+
+    func configure(title: String, imageName: String) {
+        titleLabel.text = title
+        imageView.image = UIImage(named: imageName)
+    }
+}
+
+final class ShopBannerCell: UITableViewCell {
+    static let reuseIdentifier = "ShopBannerCell"
+
+    private let bannerImageView = UIImageView()
+    private let titleLabel = UILabel()
+
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+        super.init(style: style, reuseIdentifier: reuseIdentifier)
+        selectionStyle = .none
+        bannerImageView.translatesAutoresizingMaskIntoConstraints = false
+        bannerImageView.contentMode = .scaleAspectFill
+        bannerImageView.clipsToBounds = true
+        contentView.addSubview(bannerImageView)
+
+        titleLabel.translatesAutoresizingMaskIntoConstraints = false
+        titleLabel.font = .systemFont(ofSize: 22, weight: .bold)
+        titleLabel.textColor = .white
+        contentView.addSubview(titleLabel)
+
+        NSLayoutConstraint.activate([
+            bannerImageView.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 8),
+            bannerImageView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+            bannerImageView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
+            bannerImageView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -8),
+
+            titleLabel.leadingAnchor.constraint(equalTo: bannerImageView.leadingAnchor, constant: 16),
+            titleLabel.bottomAnchor.constraint(equalTo: bannerImageView.bottomAnchor, constant: -16)
+        ])
+    }
+
+    required init?(coder: NSCoder) {
+        return nil
+    }
+
+    func configure(title: String, imageName: String) {
+        titleLabel.text = title
+        bannerImageView.image = UIImage(named: imageName)
+    }
+}

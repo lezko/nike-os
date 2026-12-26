@@ -1,0 +1,230 @@
+import UIKit
+
+private struct ShopCategory {
+    let title: String
+    let imageName: String
+    let collection: String?
+    let filterShoes: Bool
+}
+
+final class ShopViewController: UIViewController,
+    UICollectionViewDataSource,
+    UICollectionViewDelegateFlowLayout,
+    UITableViewDataSource,
+    UITableViewDelegate {
+
+    private let genderButtons: [UIButton] = ShopGender.allCases.map { gender in
+        let button = UIButton(type: .system)
+        button.setTitle(gender.rawValue, for: .normal)
+        button.titleLabel?.font = .systemFont(ofSize: 16, weight: .semibold)
+        return button
+    }
+    private let genderIndicator = UIView()
+    private var indicatorLeading: NSLayoutConstraint?
+    private var indicatorWidth: NSLayoutConstraint?
+    private var selectedGender: ShopGender = .men
+
+    private let sectionTitle = UILabel()
+    private var horizontalCollection: UICollectionView!
+    private let tableView = UITableView(frame: .zero, style: .plain)
+
+    private let horizontalCategories = [
+        ShopCategory(title: "Best Sellers", imageName: "shop_best_sellers", collection: "bestSellers", filterShoes: false),
+        ShopCategory(title: "Featured in Nike Air", imageName: "shop_featured_nike_air", collection: "nikeAir", filterShoes: false)
+    ]
+    private let verticalCategories = [
+        ShopCategory(title: "New & Featured", imageName: "shop_new_featured", collection: "newFeatured", filterShoes: false),
+        ShopCategory(title: "Shoes", imageName: "shop_shoes", collection: nil, filterShoes: true)
+    ]
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        title = "Shop"
+        navigationController?.navigationBar.prefersLargeTitles = true
+        navigationItem.largeTitleDisplayMode = .always
+        view.backgroundColor = .white
+        setupGenderSwitcher()
+        setupContent()
+        updateGenderAppearance(animated: false)
+        loadProductsIfNeeded()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        moveGenderIndicator(animated: false)
+    }
+
+    private func setupGenderSwitcher() {
+        let stack = UIStackView(arrangedSubviews: genderButtons)
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        stack.axis = .horizontal
+        stack.spacing = 20
+        view.addSubview(stack)
+
+        genderIndicator.translatesAutoresizingMaskIntoConstraints = false
+        genderIndicator.backgroundColor = .black
+        view.addSubview(genderIndicator)
+
+        for (index, button) in genderButtons.enumerated() {
+            button.tag = index
+            button.addTarget(self, action: #selector(genderTapped(_:)), for: .touchUpInside)
+        }
+
+        let leading = genderIndicator.leadingAnchor.constraint(equalTo: view.leadingAnchor)
+        let width = genderIndicator.widthAnchor.constraint(equalToConstant: 32)
+        indicatorLeading = leading
+        indicatorWidth = width
+
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 8),
+            stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+
+            genderIndicator.topAnchor.constraint(equalTo: stack.bottomAnchor, constant: 6),
+            genderIndicator.heightAnchor.constraint(equalToConstant: 2),
+            leading,
+            width
+        ])
+    }
+
+    private func setupContent() {
+        sectionTitle.translatesAutoresizingMaskIntoConstraints = false
+        sectionTitle.text = "Must-Haves, Best Sellers & More"
+        sectionTitle.font = .systemFont(ofSize: 20, weight: .bold)
+        view.addSubview(sectionTitle)
+
+        let layout = UICollectionViewFlowLayout()
+        layout.scrollDirection = .horizontal
+        layout.minimumLineSpacing = 12
+        horizontalCollection = UICollectionView(frame: .zero, collectionViewLayout: layout)
+        horizontalCollection.translatesAutoresizingMaskIntoConstraints = false
+        horizontalCollection.backgroundColor = .white
+        horizontalCollection.showsHorizontalScrollIndicator = false
+        horizontalCollection.dataSource = self
+        horizontalCollection.delegate = self
+        horizontalCollection.register(
+            ShopHorizontalCell.self,
+            forCellWithReuseIdentifier: ShopHorizontalCell.reuseIdentifier
+        )
+        view.addSubview(horizontalCollection)
+
+        tableView.translatesAutoresizingMaskIntoConstraints = false
+        tableView.dataSource = self
+        tableView.delegate = self
+        tableView.separatorStyle = .none
+        tableView.rowHeight = 120
+        tableView.register(ShopBannerCell.self, forCellReuseIdentifier: ShopBannerCell.reuseIdentifier)
+        view.addSubview(tableView)
+
+        NSLayoutConstraint.activate([
+            sectionTitle.topAnchor.constraint(equalTo: genderIndicator.bottomAnchor, constant: 24),
+            sectionTitle.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            sectionTitle.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+
+            horizontalCollection.topAnchor.constraint(equalTo: sectionTitle.bottomAnchor, constant: 12),
+            horizontalCollection.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
+            horizontalCollection.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            horizontalCollection.heightAnchor.constraint(equalToConstant: 260),
+
+            tableView.topAnchor.constraint(equalTo: horizontalCollection.bottomAnchor, constant: 8),
+            tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+        ])
+    }
+
+    private func loadProductsIfNeeded() {
+        guard ProductManager.shared.products.isEmpty else { return }
+        ProductManager.shared.loadProducts { _ in }
+    }
+
+    @objc private func genderTapped(_ sender: UIButton) {
+        selectedGender = ShopGender.allCases[sender.tag]
+        updateGenderAppearance(animated: true)
+    }
+
+    private func updateGenderAppearance(animated: Bool) {
+        for (index, button) in genderButtons.enumerated() {
+            let gender = ShopGender.allCases[index]
+            button.setTitleColor(gender == selectedGender ? .black : .gray, for: .normal)
+        }
+        view.layoutIfNeeded()
+        moveGenderIndicator(animated: animated)
+    }
+
+    private func moveGenderIndicator(animated: Bool) {
+        guard let index = ShopGender.allCases.firstIndex(of: selectedGender) else { return }
+        let button = genderButtons[index]
+        let frame = button.convert(button.bounds, to: view)
+        indicatorLeading?.constant = frame.minX
+        indicatorWidth?.constant = frame.width
+        let animations = { self.view.layoutIfNeeded() }
+        if animated {
+            UIView.animate(withDuration: 0.25, animations: animations)
+        } else {
+            animations()
+        }
+    }
+
+    private func openCategory(_ category: ShopCategory) {
+        let controller = ProductListViewController(
+            mode: .catalog(
+                title: category.title,
+                collection: category.collection,
+                category: category.filterShoes ? "shoes" : nil,
+                gender: selectedGender
+            )
+        )
+        navigationController?.pushViewController(controller, animated: true)
+    }
+
+    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
+        horizontalCategories.count
+    }
+
+    func collectionView(
+        _ collectionView: UICollectionView,
+        cellForItemAt indexPath: IndexPath
+    ) -> UICollectionViewCell {
+        guard let cell = collectionView.dequeueReusableCell(
+            withReuseIdentifier: ShopHorizontalCell.reuseIdentifier,
+            for: indexPath
+        ) as? ShopHorizontalCell else {
+            return UICollectionViewCell()
+        }
+        let category = horizontalCategories[indexPath.item]
+        cell.configure(title: category.title, imageName: category.imageName)
+        return cell
+    }
+
+    func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        openCategory(horizontalCategories[indexPath.item])
+    }
+
+    func collectionView(
+        _ collectionView: UICollectionView,
+        layout collectionViewLayout: UICollectionViewLayout,
+        sizeForItemAt indexPath: IndexPath
+    ) -> CGSize {
+        CGSize(width: 180, height: 250)
+    }
+
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        verticalCategories.count
+    }
+
+    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        guard let cell = tableView.dequeueReusableCell(
+            withIdentifier: ShopBannerCell.reuseIdentifier,
+            for: indexPath
+        ) as? ShopBannerCell else {
+            return UITableViewCell()
+        }
+        let category = verticalCategories[indexPath.row]
+        cell.configure(title: category.title, imageName: category.imageName)
+        return cell
+    }
+
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        openCategory(verticalCategories[indexPath.row])
+    }
+}

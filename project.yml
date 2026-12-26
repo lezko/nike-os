@@ -1,0 +1,39 @@
+name: NikeClone
+options:
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+  xcodeVersion: "15.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    SUPPORTS_MACCATALYST: false
+    SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: false
+targets:
+  NikeClone:
+    type: application
+    platform: iOS
+    sources:
+      - path: NikeClone
+        excludes:
+          - "**/.DS_Store"
+          - "Resources/Info.plist"
+          - "Resources/FallbackImages/**"
+      - path: NikeClone/Resources/FallbackImages
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.university.nikeclone
+        PRODUCT_NAME: NikeClone
+        INFOPLIST_FILE: NikeClone/Resources/Info.plist
+        GENERATE_INFOPLIST_FILE: false
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGNING_ALLOWED: false
+        CODE_SIGNING_REQUIRED: false
+        CODE_SIGN_IDENTITY: ""
+        CODE_SIGN_STYLE: Manual
