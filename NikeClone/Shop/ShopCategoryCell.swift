@@ -25,7 +25,7 @@ final class ShopHorizontalCell: UICollectionViewCell {
             imageView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
             imageView.heightAnchor.constraint(equalToConstant: 220),
 
-            titleLabel.topAnchor.constraint(equalTo: imageView.bottomAnchor, constant: 8),
+            titleLabel.topAnchor.constraint(equalTo: imageView.bottomAnchor, constant: 12),
             titleLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
             titleLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor)
         ])
@@ -45,6 +45,7 @@ final class ShopBannerCell: UITableViewCell {
     static let reuseIdentifier = "ShopBannerCell"
 
     private let bannerImageView = UIImageView()
+    private let overlayView = GradientView()
     private let titleLabel = UILabel()
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
@@ -56,18 +57,32 @@ final class ShopBannerCell: UITableViewCell {
         bannerImageView.backgroundColor = UIColor(white: 0.2, alpha: 1)
         contentView.addSubview(bannerImageView)
 
+        overlayView.translatesAutoresizingMaskIntoConstraints = false
+        overlayView.configure(
+            colors: [UIColor.black.withAlphaComponent(0), UIColor.black.withAlphaComponent(0.45)],
+            startPoint: CGPoint(x: 0.5, y: 0.35),
+            endPoint: CGPoint(x: 0.5, y: 1)
+        )
+        overlayView.isUserInteractionEnabled = false
+        contentView.addSubview(overlayView)
+
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         titleLabel.font = .systemFont(ofSize: 22, weight: .bold)
         titleLabel.textColor = .white
         contentView.addSubview(titleLabel)
 
         NSLayoutConstraint.activate([
-            bannerImageView.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 8),
+            bannerImageView.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 2),
             bannerImageView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
             bannerImageView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
-            bannerImageView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -8),
+            bannerImageView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -2),
 
-            titleLabel.leadingAnchor.constraint(equalTo: bannerImageView.leadingAnchor, constant: 16),
+            overlayView.topAnchor.constraint(equalTo: bannerImageView.topAnchor),
+            overlayView.leadingAnchor.constraint(equalTo: bannerImageView.leadingAnchor),
+            overlayView.trailingAnchor.constraint(equalTo: bannerImageView.trailingAnchor),
+            overlayView.bottomAnchor.constraint(equalTo: bannerImageView.bottomAnchor),
+
+            titleLabel.leadingAnchor.constraint(equalTo: bannerImageView.leadingAnchor, constant: 20),
             titleLabel.bottomAnchor.constraint(equalTo: bannerImageView.bottomAnchor, constant: -16)
         ])
     }

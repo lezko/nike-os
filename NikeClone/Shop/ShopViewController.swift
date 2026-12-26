@@ -80,6 +80,13 @@ final class ShopViewController: UIViewController,
         title = "Shop"
         navigationController?.navigationBar.prefersLargeTitles = true
         navigationItem.largeTitleDisplayMode = .always
+        navigationItem.rightBarButtonItem = UIBarButtonItem(
+            image: UIImage(systemName: "magnifyingglass"),
+            style: .plain,
+            target: self,
+            action: #selector(searchTapped)
+        )
+        navigationItem.rightBarButtonItem?.tintColor = .black
         view.backgroundColor = .white
         setupGenderSwitcher()
         setupContent()
@@ -134,12 +141,13 @@ final class ShopViewController: UIViewController,
     private func setupContent() {
         sectionTitle.translatesAutoresizingMaskIntoConstraints = false
         sectionTitle.text = "Must-Haves, Best Sellers & More"
-        sectionTitle.font = .systemFont(ofSize: 20, weight: .bold)
+        sectionTitle.font = .systemFont(ofSize: 22, weight: .bold)
         view.addSubview(sectionTitle)
 
         let layout = UICollectionViewFlowLayout()
         layout.scrollDirection = .horizontal
-        layout.minimumLineSpacing = 12
+        layout.minimumLineSpacing = 8
+        layout.sectionInset = UIEdgeInsets(top: 0, left: 20, bottom: 0, right: 20)
         horizontalCollection = UICollectionView(frame: .zero, collectionViewLayout: layout)
         horizontalCollection.translatesAutoresizingMaskIntoConstraints = false
         horizontalCollection.backgroundColor = .white
@@ -156,7 +164,7 @@ final class ShopViewController: UIViewController,
         tableView.dataSource = self
         tableView.delegate = self
         tableView.separatorStyle = .none
-        tableView.rowHeight = 120
+        tableView.rowHeight = 116
         tableView.register(ShopBannerCell.self, forCellReuseIdentifier: ShopBannerCell.reuseIdentifier)
         view.addSubview(tableView)
 
@@ -173,16 +181,16 @@ final class ShopViewController: UIViewController,
         view.addSubview(loadingSpinner)
 
         NSLayoutConstraint.activate([
-            sectionTitle.topAnchor.constraint(equalTo: genderIndicator.bottomAnchor, constant: 24),
+            sectionTitle.topAnchor.constraint(equalTo: genderIndicator.bottomAnchor, constant: 28),
             sectionTitle.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             sectionTitle.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
 
-            horizontalCollection.topAnchor.constraint(equalTo: sectionTitle.bottomAnchor, constant: 12),
-            horizontalCollection.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
+            horizontalCollection.topAnchor.constraint(equalTo: sectionTitle.bottomAnchor, constant: 16),
+            horizontalCollection.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             horizontalCollection.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            horizontalCollection.heightAnchor.constraint(equalToConstant: 260),
+            horizontalCollection.heightAnchor.constraint(equalToConstant: 256),
 
-            tableView.topAnchor.constraint(equalTo: horizontalCollection.bottomAnchor, constant: 8),
+            tableView.topAnchor.constraint(equalTo: horizontalCollection.bottomAnchor, constant: 16),
             tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
@@ -206,6 +214,11 @@ final class ShopViewController: UIViewController,
         } else {
             reloadShopContent()
         }
+    }
+
+    @objc private func searchTapped() {
+        let controller = ProductListViewController(mode: .search(gender: selectedGender))
+        navigationController?.pushViewController(controller, animated: true)
     }
 
     @objc private func genderTapped(_ sender: UIButton) {
@@ -290,7 +303,7 @@ final class ShopViewController: UIViewController,
         layout collectionViewLayout: UICollectionViewLayout,
         sizeForItemAt indexPath: IndexPath
     ) -> CGSize {
-        CGSize(width: 180, height: 250)
+        CGSize(width: 220, height: 252)
     }
 
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {

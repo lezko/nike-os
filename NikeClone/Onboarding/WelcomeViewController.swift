@@ -190,7 +190,7 @@ final class WelcomeViewController: UIViewController {
         let registration = RegistrationViewController()
         if let sheet = registration.sheetPresentationController {
             sheet.detents = [.large()]
-            sheet.prefersGrabberVisible = true
+            sheet.prefersGrabberVisible = false
         }
         present(registration, animated: true)
     }

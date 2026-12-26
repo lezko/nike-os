@@ -131,7 +131,8 @@ final class ProductManager {
         collection: ProductCollection? = nil,
         category: ProductCategory? = nil,
         gender: ShopGender? = nil,
-        favoritesOnly: Bool = false
+        favoritesOnly: Bool = false,
+        query: String? = nil
     ) -> [Product] {
         var result = products
 
@@ -153,6 +154,18 @@ final class ProductManager {
 
         if let gender {
             result = result.filter { gender.matches(productGenderRawValue: $0.normalizedGender) }
+        }
+
+        if let query {
+            let needle = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            if !needle.isEmpty {
+                result = result.filter { product in
+                    product.displayName.lowercased().contains(needle)
+                        || product.subtitle.lowercased().contains(needle)
+                        || product.normalizedCategory.contains(needle)
+                        || product.normalizedCollection.lowercased().contains(needle)
+                }
+            }
         }
 
         return result

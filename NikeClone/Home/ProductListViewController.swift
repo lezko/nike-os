@@ -4,22 +4,26 @@ enum ProductListMode {
     case home
     case favorites
     case catalog(title: String, collection: ProductCollection?, category: ProductCategory?, gender: ShopGender?)
+    case search(gender: ShopGender?)
 }
 
 class ProductListViewController: UIViewController,
     UICollectionViewDataSource,
     UICollectionViewDelegateFlowLayout,
     ProductCellDelegate,
-    FilterBarViewDelegate {
+    FilterBarViewDelegate,
+    UISearchBarDelegate {
 
     private let mode: ProductListMode
     private let filterBar = FilterBarView()
+    private let searchBar = UISearchBar()
     private let bannerLabel = UILabel()
     private let emptyLabel = UILabel()
     private let loadingSpinner = UIActivityIndicatorView(style: .large)
     private var collectionView: UICollectionView!
     private var visibleProducts: [Product] = []
     private var selectedFilter: ProductFilter = .all
+    private var searchQuery = ""
     private var bannerHeight: NSLayoutConstraint?
 
     init(mode: ProductListMode) {
@@ -48,6 +52,13 @@ class ProductListViewController: UIViewController,
         }
     }
 
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        if showsSearch {
+            searchBar.becomeFirstResponder()
+        }
+    }
+
     deinit {
         NotificationCenter.default.removeObserver(self)
     }
@@ -61,11 +72,19 @@ class ProductListViewController: UIViewController,
             title = "Favorites"
         case .catalog(let title, _, _, _):
             self.title = title
+        case .search:
+            title = "Search"
+            navigationItem.largeTitleDisplayMode = .never
         }
     }
 
     private var showsFilters: Bool {
         if case .home = mode { return true }
+        return false
+    }
+
+    private var showsSearch: Bool {
+        if case .search = mode { return true }
         return false
     }
 
@@ -121,6 +140,18 @@ class ProductListViewController: UIViewController,
                 filterBar.heightAnchor.constraint(equalToConstant: 48)
             ])
             collectionTop = filterBar.bottomAnchor
+        } else if showsSearch {
+            searchBar.translatesAutoresizingMaskIntoConstraints = false
+            searchBar.placeholder = "Search products"
+            searchBar.delegate = self
+            searchBar.autocapitalizationType = .none
+            view.addSubview(searchBar)
+            NSLayoutConstraint.activate([
+                searchBar.topAnchor.constraint(equalTo: bannerLabel.bottomAnchor),
+                searchBar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                searchBar.trailingAnchor.constraint(equalTo: view.trailingAnchor)
+            ])
+            collectionTop = searchBar.bottomAnchor
         }
 
         NSLayoutConstraint.activate([
@@ -186,6 +217,11 @@ class ProductListViewController: UIViewController,
                 category: category,
                 gender: gender
             )
+        case .search(let gender):
+            visibleProducts = ProductManager.shared.products(
+                gender: gender,
+                query: searchQuery
+            )
         }
 
         collectionView.reloadData()
@@ -203,6 +239,10 @@ class ProductListViewController: UIViewController,
                 : "No products in this filter."
         case .catalog:
             emptyLabel.text = "No products in this category."
+        case .search:
+            emptyLabel.text = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                ? "No products available right now."
+                : "No products match your search."
         }
     }
 
@@ -232,6 +272,15 @@ class ProductListViewController: UIViewController,
     func filterBarView(_ filterBarView: FilterBarView, didSelect filter: ProductFilter) {
         selectedFilter = filter
         applyCurrentFilter()
+    }
+
+    func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) {
+        searchQuery = searchText
+        applyCurrentFilter()
+    }
+
+    func searchBarSearchButtonClicked(_ searchBar: UISearchBar) {
+        searchBar.resignFirstResponder()
     }
 
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
