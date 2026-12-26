@@ -30,8 +30,9 @@ final class ProductManager {
             guard !self.isLoading else { return }
             self.isLoading = true
 
-            let startLoad = { [weak self] in
-                self?.loadFromNetworkOrFallback()
+            let startLoad: () -> Void = { [weak self] in
+                guard let self else { return }
+                self.loadFromNetworkOrFallback()
             }
 
             if AppConfig.shouldSimulateSlowNetwork {
