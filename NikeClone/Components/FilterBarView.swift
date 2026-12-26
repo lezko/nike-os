@@ -14,6 +14,9 @@ final class FilterBarView: UIView {
     private var selectedFilter: ProductFilter = .all
     private var indicatorLeading: NSLayoutConstraint?
     private var indicatorWidth: NSLayoutConstraint?
+    private var stackHeightConstraint: NSLayoutConstraint?
+    private var stackTopConstraint: NSLayoutConstraint?
+    private var stackBottomConstraint: NSLayoutConstraint?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -32,8 +35,18 @@ final class FilterBarView: UIView {
         scrollSelectedButtonIntoView()
     }
 
+    /// При нулевой высоте внутренние вертикальные ограничения больше не требуют положительный размер.
+    func setCollapsed(_ collapsed: Bool) {
+        stackHeightConstraint?.isActive = !collapsed
+        stackTopConstraint?.isActive = !collapsed
+        stackBottomConstraint?.isActive = !collapsed
+        scrollView.isHidden = collapsed
+        isUserInteractionEnabled = !collapsed
+    }
+
     private func setup() {
         backgroundColor = .white
+        clipsToBounds = true
 
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         scrollView.showsHorizontalScrollIndicator = false
@@ -59,8 +72,22 @@ final class FilterBarView: UIView {
             stackView.addArrangedSubview(button)
         }
 
-        indicatorLeading = indicator.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor)
-        indicatorWidth = indicator.widthAnchor.constraint(equalToConstant: 24)
+        let leading = indicator.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor)
+        let width = indicator.widthAnchor.constraint(equalToConstant: 24)
+        let stackHeight = stackView.heightAnchor.constraint(
+            equalTo: scrollView.frameLayoutGuide.heightAnchor,
+            constant: -18
+        )
+        let stackTop = stackView.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 8)
+        let stackBottom = stackView.bottomAnchor.constraint(
+            equalTo: scrollView.contentLayoutGuide.bottomAnchor,
+            constant: -10
+        )
+        indicatorLeading = leading
+        indicatorWidth = width
+        stackHeightConstraint = stackHeight
+        stackTopConstraint = stackTop
+        stackBottomConstraint = stackBottom
 
         NSLayoutConstraint.activate([
             scrollView.topAnchor.constraint(equalTo: topAnchor),
@@ -68,16 +95,16 @@ final class FilterBarView: UIView {
             scrollView.trailingAnchor.constraint(equalTo: trailingAnchor),
             scrollView.bottomAnchor.constraint(equalTo: bottomAnchor),
 
-            stackView.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 8),
+            stackTop,
             stackView.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor, constant: 16),
             stackView.trailingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.trailingAnchor, constant: -16),
-            stackView.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -10),
-            stackView.heightAnchor.constraint(equalTo: scrollView.frameLayoutGuide.heightAnchor, constant: -18),
+            stackBottom,
+            stackHeight,
 
             indicator.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor),
             indicator.heightAnchor.constraint(equalToConstant: 2),
-            indicatorLeading!,
-            indicatorWidth!
+            leading,
+            width
         ])
 
         updateButtons()
@@ -85,6 +112,7 @@ final class FilterBarView: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        guard !scrollView.isHidden, bounds.height > 0 else { return }
         moveIndicator(animated: false)
     }
 
@@ -105,7 +133,6 @@ final class FilterBarView: UIView {
     private func moveIndicator(animated: Bool) {
         guard let index = ProductFilter.allCases.firstIndex(of: selectedFilter) else { return }
         let button = buttons[index]
-        // Координаты нужны в content scroll view, а не в видимой области после прокрутки.
         let frame = button.convert(button.bounds, to: scrollView)
         indicatorLeading?.constant = frame.minX + scrollView.contentOffset.x
         indicatorWidth?.constant = frame.width

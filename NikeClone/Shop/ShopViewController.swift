@@ -3,8 +3,8 @@ import UIKit
 private struct ShopCategory {
     let title: String
     let imageName: String
-    let collection: String?
-    let filterShoes: Bool
+    let collection: ProductCollection?
+    let category: ProductCategory?
 }
 
 final class ShopViewController: UIViewController,
@@ -27,14 +27,16 @@ final class ShopViewController: UIViewController,
     private let sectionTitle = UILabel()
     private var horizontalCollection: UICollectionView!
     private let tableView = UITableView(frame: .zero, style: .plain)
+    private let emptyLabel = UILabel()
+    private let loadingSpinner = UIActivityIndicatorView(style: .large)
 
     private let horizontalCategories = [
-        ShopCategory(title: "Best Sellers", imageName: "shop_best_sellers", collection: "bestSellers", filterShoes: false),
-        ShopCategory(title: "Featured in Nike Air", imageName: "shop_featured_nike_air", collection: "nikeAir", filterShoes: false)
+        ShopCategory(title: "Best Sellers", imageName: "shop_best_sellers", collection: .bestSellers, category: nil),
+        ShopCategory(title: "Featured in Nike Air", imageName: "shop_featured_nike_air", collection: .nikeAir, category: nil)
     ]
     private let verticalCategories = [
-        ShopCategory(title: "New & Featured", imageName: "shop_new_featured", collection: "newFeatured", filterShoes: false),
-        ShopCategory(title: "Shoes", imageName: "shop_shoes", collection: nil, filterShoes: true)
+        ShopCategory(title: "New & Featured", imageName: "shop_new_featured", collection: .newFeatured, category: nil),
+        ShopCategory(title: "Shoes", imageName: "shop_shoes", collection: nil, category: .shoes)
     ]
 
     override func viewDidLoad() {
@@ -47,6 +49,13 @@ final class ShopViewController: UIViewController,
         setupContent()
         updateGenderAppearance(animated: false)
         loadProductsIfNeeded()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        if !ProductManager.shared.products.isEmpty {
+            reloadShopContent()
+        }
     }
 
     override func viewDidLayoutSubviews() {
@@ -111,9 +120,21 @@ final class ShopViewController: UIViewController,
         tableView.dataSource = self
         tableView.delegate = self
         tableView.separatorStyle = .none
-        tableView.rowHeight = 120
+        tableView.rowHeight = 128
         tableView.register(ShopBannerCell.self, forCellReuseIdentifier: ShopBannerCell.reuseIdentifier)
         view.addSubview(tableView)
+
+        emptyLabel.translatesAutoresizingMaskIntoConstraints = false
+        emptyLabel.textAlignment = .center
+        emptyLabel.numberOfLines = 0
+        emptyLabel.textColor = .darkGray
+        emptyLabel.font = .systemFont(ofSize: 16)
+        emptyLabel.isHidden = true
+        view.addSubview(emptyLabel)
+
+        loadingSpinner.translatesAutoresizingMaskIntoConstraints = false
+        loadingSpinner.hidesWhenStopped = true
+        view.addSubview(loadingSpinner)
 
         NSLayoutConstraint.activate([
             sectionTitle.topAnchor.constraint(equalTo: genderIndicator.bottomAnchor, constant: 24),
@@ -123,23 +144,38 @@ final class ShopViewController: UIViewController,
             horizontalCollection.topAnchor.constraint(equalTo: sectionTitle.bottomAnchor, constant: 12),
             horizontalCollection.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             horizontalCollection.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            horizontalCollection.heightAnchor.constraint(equalToConstant: 260),
+            horizontalCollection.heightAnchor.constraint(equalToConstant: 272),
 
             tableView.topAnchor.constraint(equalTo: horizontalCollection.bottomAnchor, constant: 8),
             tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+            tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+
+            emptyLabel.topAnchor.constraint(equalTo: genderIndicator.bottomAnchor, constant: 48),
+            emptyLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 32),
+            emptyLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -32),
+
+            loadingSpinner.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            loadingSpinner.centerYAnchor.constraint(equalTo: view.centerYAnchor)
         ])
     }
 
     private func loadProductsIfNeeded() {
-        guard ProductManager.shared.products.isEmpty else { return }
-        ProductManager.shared.loadProducts { _ in }
+        if ProductManager.shared.products.isEmpty {
+            loadingSpinner.startAnimating()
+            ProductManager.shared.loadProducts { [weak self] _ in
+                self?.loadingSpinner.stopAnimating()
+                self?.reloadShopContent()
+            }
+        } else {
+            reloadShopContent()
+        }
     }
 
     @objc private func genderTapped(_ sender: UIButton) {
         selectedGender = ShopGender.allCases[sender.tag]
         updateGenderAppearance(animated: true)
+        reloadShopContent()
     }
 
     private func updateGenderAppearance(animated: Bool) {
@@ -165,12 +201,37 @@ final class ShopViewController: UIViewController,
         }
     }
 
+    private func reloadShopContent() {
+        let genderProducts = ProductManager.shared.products(gender: selectedGender)
+        let hasProducts = !genderProducts.isEmpty
+        sectionTitle.isHidden = !hasProducts
+        horizontalCollection.isHidden = !hasProducts
+        tableView.isHidden = !hasProducts
+        emptyLabel.isHidden = hasProducts
+        if selectedGender == .kids {
+            emptyLabel.text = "The supplied catalog has no Kids products. Men and Women include unisex items from the mockups."
+        } else {
+            emptyLabel.text = "No products for \(selectedGender.rawValue) in the current catalog."
+        }
+        sectionTitle.text = "Must-Haves, Best Sellers & More"
+        horizontalCollection.reloadData()
+        tableView.reloadData()
+    }
+
+    private func productCount(for category: ShopCategory) -> Int {
+        ProductManager.shared.products(
+            collection: category.collection,
+            category: category.category,
+            gender: selectedGender
+        ).count
+    }
+
     private func openCategory(_ category: ShopCategory) {
         let controller = ProductListViewController(
             mode: .catalog(
                 title: category.title,
                 collection: category.collection,
-                category: category.filterShoes ? "shoes" : nil,
+                category: category.category,
                 gender: selectedGender
             )
         )
@@ -192,7 +253,11 @@ final class ShopViewController: UIViewController,
             return UICollectionViewCell()
         }
         let category = horizontalCategories[indexPath.item]
-        cell.configure(title: category.title, imageName: category.imageName)
+        cell.configure(
+            title: category.title,
+            imageName: category.imageName,
+            productCount: productCount(for: category)
+        )
         return cell
     }
 
@@ -205,7 +270,7 @@ final class ShopViewController: UIViewController,
         layout collectionViewLayout: UICollectionViewLayout,
         sizeForItemAt indexPath: IndexPath
     ) -> CGSize {
-        CGSize(width: 180, height: 250)
+        CGSize(width: 180, height: 262)
     }
 
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
@@ -220,7 +285,11 @@ final class ShopViewController: UIViewController,
             return UITableViewCell()
         }
         let category = verticalCategories[indexPath.row]
-        cell.configure(title: category.title, imageName: category.imageName)
+        cell.configure(
+            title: category.title,
+            imageName: category.imageName,
+            productCount: productCount(for: category)
+        )
         return cell
     }
 

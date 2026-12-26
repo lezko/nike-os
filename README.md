@@ -48,6 +48,8 @@ xcodebuild \
 
 ```bash
 python3 tools/validate_project.py
+python3 tools/static_check.py
+python3 tools/validate_catalog.py
 ```
 
 Платный Apple Developer Account не нужен: проект собирается для симулятора без подписи.
@@ -108,3 +110,4 @@ python3 tools/extract_assets.py
 - `docs/DEFENSE.md` — ответы для устной защиты
 - `docs/TEST_PLAN.md` — ручной план проверки
 - `docs/PREBUILD_REPORT.md` — результаты аудита перед сборкой на Mac
+- `tools/validate_catalog.py` — повторяемые проверки фильтров, пола, коллекций и JSON

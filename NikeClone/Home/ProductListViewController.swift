@@ -3,7 +3,7 @@ import UIKit
 enum ProductListMode {
     case home
     case favorites
-    case catalog(title: String, collection: String?, category: String?, gender: ShopGender?)
+    case catalog(title: String, collection: ProductCollection?, category: ProductCategory?, gender: ShopGender?)
 }
 
 class ProductListViewController: UIViewController,
@@ -20,7 +20,6 @@ class ProductListViewController: UIViewController,
     private var collectionView: UICollectionView!
     private var visibleProducts: [Product] = []
     private var selectedFilter: ProductFilter = .all
-    private var filterBarHeight: NSLayoutConstraint?
     private var bannerHeight: NSLayoutConstraint?
 
     init(mode: ProductListMode) {
@@ -39,6 +38,14 @@ class ProductListViewController: UIViewController,
         setupViews()
         observeFavorites()
         loadProductsIfNeeded()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        if !ProductManager.shared.products.isEmpty {
+            applyCurrentFilter()
+            updateFallbackBanner()
+        }
     }
 
     deinit {
@@ -74,15 +81,10 @@ class ProductListViewController: UIViewController,
         bannerLabel.setContentCompressionResistancePriority(.required, for: .vertical)
         view.addSubview(bannerLabel)
 
-        filterBar.translatesAutoresizingMaskIntoConstraints = false
-        filterBar.delegate = self
-        filterBar.isHidden = !showsFilters
-        view.addSubview(filterBar)
-
         let layout = UICollectionViewFlowLayout()
         layout.minimumInteritemSpacing = 8
-        layout.minimumLineSpacing = 16
-        layout.sectionInset = UIEdgeInsets(top: 8, left: 8, bottom: 16, right: 8)
+        layout.minimumLineSpacing = 18
+        layout.sectionInset = UIEdgeInsets(top: 0, left: 4, bottom: 24, right: 4)
 
         collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
         collectionView.translatesAutoresizingMaskIntoConstraints = false
@@ -104,10 +106,22 @@ class ProductListViewController: UIViewController,
         loadingSpinner.hidesWhenStopped = true
         view.addSubview(loadingSpinner)
 
-        let filterHeight = filterBar.heightAnchor.constraint(equalToConstant: showsFilters ? 48 : 0)
         let hiddenBannerHeight = bannerLabel.heightAnchor.constraint(equalToConstant: 0)
-        filterBarHeight = filterHeight
         bannerHeight = hiddenBannerHeight
+
+        var collectionTop = bannerLabel.bottomAnchor
+        if showsFilters {
+            filterBar.translatesAutoresizingMaskIntoConstraints = false
+            filterBar.delegate = self
+            view.addSubview(filterBar)
+            NSLayoutConstraint.activate([
+                filterBar.topAnchor.constraint(equalTo: bannerLabel.bottomAnchor),
+                filterBar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                filterBar.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+                filterBar.heightAnchor.constraint(equalToConstant: 48)
+            ])
+            collectionTop = filterBar.bottomAnchor
+        }
 
         NSLayoutConstraint.activate([
             bannerLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
@@ -115,12 +129,7 @@ class ProductListViewController: UIViewController,
             bannerLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             hiddenBannerHeight,
 
-            filterBar.topAnchor.constraint(equalTo: bannerLabel.bottomAnchor),
-            filterBar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            filterBar.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            filterHeight,
-
-            collectionView.topAnchor.constraint(equalTo: filterBar.bottomAnchor),
+            collectionView.topAnchor.constraint(equalTo: collectionTop),
             collectionView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             collectionView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
@@ -172,10 +181,11 @@ class ProductListViewController: UIViewController,
         case .favorites:
             visibleProducts = ProductManager.shared.products(favoritesOnly: true)
         case .catalog(_, let collection, let category, let gender):
-            visibleProducts = ProductManager.shared.products(collection: collection, gender: gender)
-            if let category {
-                visibleProducts = visibleProducts.filter { $0.category == category }
-            }
+            visibleProducts = ProductManager.shared.products(
+                collection: collection,
+                category: category,
+                gender: gender
+            )
         }
 
         collectionView.reloadData()
@@ -188,9 +198,15 @@ class ProductListViewController: UIViewController,
         case .favorites:
             emptyLabel.text = "No favorites yet. Tap the heart on a product to save it here."
         case .home:
-            emptyLabel.text = "No products in this filter."
-        case .catalog:
-            emptyLabel.text = "No products in this category."
+            emptyLabel.text = selectedFilter == .socks
+                ? "No socks in the supplied catalog."
+                : "No products in this filter."
+        case .catalog(_, _, _, let gender):
+            if gender == .kids {
+                emptyLabel.text = "The supplied catalog has no Kids products."
+            } else {
+                emptyLabel.text = "No products in this category."
+            }
         }
     }
 
@@ -252,8 +268,8 @@ class ProductListViewController: UIViewController,
         layout collectionViewLayout: UICollectionViewLayout,
         sizeForItemAt indexPath: IndexPath
     ) -> CGSize {
-        let width = (collectionView.bounds.width - 24) / 2
-        return CGSize(width: width, height: width + 118)
+        let width = (collectionView.bounds.width - 16) / 2
+        return CGSize(width: width, height: width + 140)
     }
 
     func productCellDidTapFavorite(_ cell: ProductCell) {

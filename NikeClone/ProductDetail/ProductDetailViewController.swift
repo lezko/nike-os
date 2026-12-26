@@ -24,7 +24,7 @@ final class ProductDetailViewController: UIViewController, UICollectionViewDataS
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .white
-        title = product.name
+        title = product.displayName
         imagePaths = product.allImagePaths
         setupViews()
         showImage(at: 0)
@@ -75,7 +75,6 @@ final class ProductDetailViewController: UIViewController, UICollectionViewDataS
         nameLabel.font = .systemFont(ofSize: 24, weight: .bold)
         nameLabel.numberOfLines = 0
         nameLabel.text = product.displayName
-        nameLabel.isHidden = product.displayName.isEmpty
         view.addSubview(nameLabel)
 
         subtitleLabel.translatesAutoresizingMaskIntoConstraints = false
@@ -83,11 +82,13 @@ final class ProductDetailViewController: UIViewController, UICollectionViewDataS
         subtitleLabel.textColor = .darkGray
         subtitleLabel.numberOfLines = 0
         subtitleLabel.text = product.subtitle
+        subtitleLabel.isHidden = product.subtitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         view.addSubview(subtitleLabel)
 
         priceLabel.translatesAutoresizingMaskIntoConstraints = false
         priceLabel.font = .systemFont(ofSize: 18, weight: .semibold)
         priceLabel.text = product.formattedPrice
+        priceLabel.isHidden = product.formattedPrice == nil
         view.addSubview(priceLabel)
 
         NSLayoutConstraint.activate([

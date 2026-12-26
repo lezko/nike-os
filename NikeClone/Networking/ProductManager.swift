@@ -128,7 +128,8 @@ final class ProductManager {
 
     func products(
         filter: ProductFilter = .all,
-        collection: String? = nil,
+        collection: ProductCollection? = nil,
+        category: ProductCategory? = nil,
         gender: ShopGender? = nil,
         favoritesOnly: Bool = false
     ) -> [Product] {
@@ -138,18 +139,20 @@ final class ProductManager {
             result = FavoritesStore.shared.favoriteProducts(from: result)
         }
 
-        if let category = filter.categoryValue {
-            result = result.filter { $0.category == category }
+        if let filterCategory = filter.category {
+            result = result.filter { $0.normalizedCategory == filterCategory.rawValue }
+        }
+
+        if let category {
+            result = result.filter { $0.normalizedCategory == category.rawValue }
         }
 
         if let collection {
-            result = result.filter { $0.collection == collection }
+            result = result.filter { $0.normalizedCollection == collection.rawValue }
         }
 
         if let gender {
-            result = result.filter { product in
-                product.gender == gender.value || product.gender == "unisex"
-            }
+            result = result.filter { gender.matches(productGenderRawValue: $0.normalizedGender) }
         }
 
         return result

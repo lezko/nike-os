@@ -17,6 +17,7 @@ final class ProductCell: UICollectionViewCell {
     private let subtitleLabel = UILabel()
     private let colorsLabel = UILabel()
     private let priceLabel = UILabel()
+    private let textStack = UIStackView()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -44,9 +45,9 @@ final class ProductCell: UICollectionViewCell {
         statusLabel.text = product.statusTitle
         statusLabel.isHidden = product.statusTitle == nil
         nameLabel.text = product.displayName
-        nameLabel.isHidden = product.displayName.isEmpty
+        nameLabel.isHidden = false
         subtitleLabel.text = product.subtitle
-        subtitleLabel.isHidden = product.subtitle.isEmpty
+        subtitleLabel.isHidden = product.subtitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         colorsLabel.text = product.formattedColors
         colorsLabel.isHidden = product.formattedColors == nil
         priceLabel.text = product.formattedPrice
@@ -69,37 +70,37 @@ final class ProductCell: UICollectionViewCell {
         contentView.addSubview(photoView)
 
         favoriteButton.translatesAutoresizingMaskIntoConstraints = false
-        favoriteButton.backgroundColor = UIColor.white.withAlphaComponent(0.9)
+        favoriteButton.backgroundColor = .clear
         favoriteButton.layer.cornerRadius = 16
+        favoriteButton.clipsToBounds = true
         favoriteButton.addTarget(self, action: #selector(favoriteTapped), for: .touchUpInside)
         contentView.addSubview(favoriteButton)
 
-        statusLabel.translatesAutoresizingMaskIntoConstraints = false
         statusLabel.font = .systemFont(ofSize: 13, weight: .medium)
         statusLabel.textColor = UIColor(red: 0.82, green: 0.38, blue: 0.22, alpha: 1)
-        contentView.addSubview(statusLabel)
 
-        nameLabel.translatesAutoresizingMaskIntoConstraints = false
         nameLabel.font = .systemFont(ofSize: 15, weight: .semibold)
         nameLabel.textColor = .black
         nameLabel.numberOfLines = 2
-        contentView.addSubview(nameLabel)
 
-        subtitleLabel.translatesAutoresizingMaskIntoConstraints = false
         subtitleLabel.font = .systemFont(ofSize: 14)
         subtitleLabel.textColor = .darkGray
         subtitleLabel.numberOfLines = 2
-        contentView.addSubview(subtitleLabel)
 
-        colorsLabel.translatesAutoresizingMaskIntoConstraints = false
         colorsLabel.font = .systemFont(ofSize: 14)
         colorsLabel.textColor = .darkGray
-        contentView.addSubview(colorsLabel)
 
-        priceLabel.translatesAutoresizingMaskIntoConstraints = false
         priceLabel.font = .systemFont(ofSize: 15, weight: .semibold)
         priceLabel.textColor = .black
-        contentView.addSubview(priceLabel)
+
+        textStack.translatesAutoresizingMaskIntoConstraints = false
+        textStack.axis = .vertical
+        textStack.alignment = .fill
+        textStack.spacing = 2
+        [statusLabel, nameLabel, subtitleLabel, colorsLabel, priceLabel].forEach {
+            textStack.addArrangedSubview($0)
+        }
+        contentView.addSubview(textStack)
 
         NSLayoutConstraint.activate([
             photoView.topAnchor.constraint(equalTo: contentView.topAnchor),
@@ -112,26 +113,10 @@ final class ProductCell: UICollectionViewCell {
             favoriteButton.widthAnchor.constraint(equalToConstant: 32),
             favoriteButton.heightAnchor.constraint(equalToConstant: 32),
 
-            statusLabel.topAnchor.constraint(equalTo: photoView.bottomAnchor, constant: 8),
-            statusLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 4),
-            statusLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -4),
-
-            nameLabel.topAnchor.constraint(equalTo: statusLabel.bottomAnchor, constant: 2),
-            nameLabel.leadingAnchor.constraint(equalTo: statusLabel.leadingAnchor),
-            nameLabel.trailingAnchor.constraint(equalTo: statusLabel.trailingAnchor),
-
-            subtitleLabel.topAnchor.constraint(equalTo: nameLabel.bottomAnchor, constant: 2),
-            subtitleLabel.leadingAnchor.constraint(equalTo: statusLabel.leadingAnchor),
-            subtitleLabel.trailingAnchor.constraint(equalTo: statusLabel.trailingAnchor),
-
-            colorsLabel.topAnchor.constraint(equalTo: subtitleLabel.bottomAnchor, constant: 2),
-            colorsLabel.leadingAnchor.constraint(equalTo: statusLabel.leadingAnchor),
-            colorsLabel.trailingAnchor.constraint(equalTo: statusLabel.trailingAnchor),
-
-            priceLabel.topAnchor.constraint(equalTo: colorsLabel.bottomAnchor, constant: 4),
-            priceLabel.leadingAnchor.constraint(equalTo: statusLabel.leadingAnchor),
-            priceLabel.trailingAnchor.constraint(equalTo: statusLabel.trailingAnchor),
-            priceLabel.bottomAnchor.constraint(lessThanOrEqualTo: contentView.bottomAnchor, constant: -8)
+            textStack.topAnchor.constraint(equalTo: photoView.bottomAnchor, constant: 8),
+            textStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 8),
+            textStack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -8),
+            textStack.bottomAnchor.constraint(lessThanOrEqualTo: contentView.bottomAnchor, constant: -8)
         ])
     }
 
