@@ -15,9 +15,7 @@ struct Product: Codable, Identifiable {
     let additionalImageURLs: [String]
 
     var displayName: String {
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        // На двух нижних карточках 11.pdf имя обрезано, выдумывать его нельзя.
-        return trimmed.isEmpty ? "Name unavailable" : trimmed
+        name.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     var normalizedCategory: String {

@@ -89,6 +89,30 @@ static let remoteBaseURLString = "https://raw.githubusercontent.com/lezko/nike-o
 - `server-data/products.json`
 - `server-data/images/`
 
+## Каталог и недостающие поля макетов
+
+Локальный `NikeClone/Resources/products.json` и `server-data/products.json` синхронизированы. У каждого товара есть имя, описание, цена, категория, пол и изображение.
+
+Часть карточек в исходных PDF обрезана, поэтому недостающие поля восстановлены так:
+
+Проверено по макетам и фото:
+- `Nike Dri-FIT Miler`: имя, `3 Colours` и `US$85` есть на `18.pdf`. Описание `Women's Running Tank` взято по фотографии майки, потому что подпись на макете обрезана.
+- `Nike Sportswear Club`: имя есть на `18.pdf`. Описание `Pullover Hoodie` взято по фото оранжевого худи.
+- `Nike Air Force 1 '07`: имя есть на `15.pdf`.
+- `Jordan Air`: на фото рюкзак с логотипом Jumpman и надписью AIR.
+- `Nike Heritage` Cross-Body Bag: на фото чёрная сумка Nike Heritage с ремнём.
+
+Демонстрационные данные, которых нет на исходных макетах:
+- `Jordan Air` / `Backpack` / `US$45`
+- `Nike Heritage` / `Cross-Body Bag` / `US$27`
+- `Nike Sportswear Club` / `US$55.97`
+- `Nike Air Force 1 '07` / `Shoes` / `US$115`
+- Kids: `Nike Kids Shoes` `US$42`, `Nike Kids Velcro Shoes` `US$38`, `Nike Air Max 90` `US$70`, `Jordan Kids Shoes` `US$55`
+
+Эти демонстрационные цены и описания нужны только для учебного каталога. Их нельзя считать ценами с Figma или текущими ценами Nike.com.
+
+Пока обновлённый `server-data` не опубликован в GitHub, симулятор с сетью продолжит получать старый удалённый JSON.
+
 ## Launch arguments
 
 В схеме Xcode: Product → Scheme → Edit Scheme → Run → Arguments.
