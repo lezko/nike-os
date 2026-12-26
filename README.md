@@ -54,20 +54,38 @@ python3 tools/validate_project.py
 
 ## Сеть и GitHub
 
-Основной источник данных — публичный JSON и фотографии. Базовый адрес вынесен в `NikeClone/Networking/AppConfig.swift`:
+Основной источник данных — публичный репозиторий `lezko/nike-os`, ветка `master`.
+
+Базовый адрес задан в `NikeClone/Networking/AppConfig.swift`:
 
 ```swift
-static let remoteBaseURLString = "https://raw.githubusercontent.com/YOUR_GITHUB_USERNAME/YOUR_REPO/main/server-data"
+static let remoteBaseURLString = "https://raw.githubusercontent.com/lezko/nike-os/master/server-data"
 ```
 
-После публикации репозитория замените `YOUR_GITHUB_USERNAME` и `YOUR_REPO` на реальные значения. Пока стоит плейсхолдер, приложение **не считает** загрузку успешной сетевой: оно открывает локальный `NikeClone/Resources/products.json` и показывает красный баннер с объяснением резервного режима.
+Из него собираются рабочие URL:
 
-Файлы для публикации:
+- JSON: `https://raw.githubusercontent.com/lezko/nike-os/master/server-data/products.json`
+- фото: `https://raw.githubusercontent.com/lezko/nike-os/master/server-data/images/<имя>.png`
+
+В `products.json` пути относительные, например `images/product_nike_elite_pro_backpack.png`. `AppConfig.resolvedRemoteURL(from:)` добавляет их к базовому адресу.
+
+`ProductManager` загружает JSON через `URLSession` и разбирает его `JSONDecoder`. `ImageLoader` скачивает фотографии асинхронно, показывает индикатор и кладёт результат в `NSCache`.
+
+Если сеть недоступна или JSON не читается, приложение открывает локальный `NikeClone/Resources/products.json` и показывает красный баннер с причиной fallback. Баннер скрывается только после успешной удалённой загрузки.
+
+Проверка remote-режима:
+
+1. Запустите приложение на симуляторе с доступом в интернет.
+2. Пройдите onboarding или используйте уже сохранённый флаг.
+3. На Home не должно быть красного баннера fallback.
+4. Карточки должны показать фотографии товаров.
+5. Для проверки индикаторов добавьте DEBUG launch argument `-SimulateSlowNetwork`.
+6. Чтобы проверить fallback, отключите сеть у симулятора или Mac и перезапустите приложение: должен появиться баннер с причиной ошибки.
+
+Файлы каталога в репозитории:
 
 - `server-data/products.json`
 - `server-data/images/`
-
-Репозиторий сам не публиковался.
 
 ## Launch arguments
 

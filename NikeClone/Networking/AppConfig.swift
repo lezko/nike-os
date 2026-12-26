@@ -1,10 +1,10 @@
 import Foundation
 
 enum AppConfig {
-    /// Базовый адрес публичных данных. После публикации репозитория замените плейсхолдер
-    /// на реальный raw-URL вида:
-    /// https://raw.githubusercontent.com/<username>/<repo>/main/server-data
-    static let remoteBaseURLString = "https://raw.githubusercontent.com/lezko/nike-os/master/server-data/products.json"
+    /// Базовый адрес каталога в публичном репозитории lezko/nike-os, ветка master.
+    /// JSON: .../server-data/products.json
+    /// Фото: .../server-data/images/<file>.png
+    static let remoteBaseURLString = "https://raw.githubusercontent.com/lezko/nike-os/master/server-data"
 
     static var productsJSONURL: URL? {
         URL(string: remoteBaseURLString + "/products.json")
